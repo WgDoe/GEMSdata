@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>국립환경과학원 환경위성센터 GEMS 데이터 활용 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                    G
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">GEMS 환경위성 데이터 포털</h1>
+                    <p class="text-xs text-slate-500">국립환경과학원 환경위성센터 천리안위성 2B호 분석 플랫폼</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4 text-sm text-slate-600">
+                <span class="font-medium text-blue-600">실시간 연동 가이드 활성화됨</span>
+                <span class="text-slate-300">|</span>
+                <span>정지궤도 환경위성(GEMS) 전용</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+            <div class="space-y-2">
+                <span class="inline-block bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-semibold">천리안위성 2B호 (GEMS)</span>
+                <h2 class="text-2xl font-bold text-slate-900">아시아 대기오염 물질의 시간별 변화를 추적합니다</h2>
+                <p class="text-slate-600 max-w-2xl text-sm md:text-base leading-relaxed">
+                    세계 최초의 정지궤도 환경위성 GEMS는 동아시아 전역의 미세먼지와 대기오염 유발 기체들을 매시간 관측하여, 지상 관측망이 닿지 않는 광범위한 영역의 대기 정밀 거동 분석을 수행합니다.
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <a href="#guide-section" class="bg-white border border-slate-200 hover:border-slate-300 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                    자료 신청 가이드
+                </a>
+                <a href="#analysis-section" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-sm">
+                    분석 시나리오 확인
+                </a>
+            </div>
+        </div>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="pb-4 mb-6 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">GEMS 위성 관측 시공간 해상도 지리 시각화 분석기</h3>
+                <p class="text-sm text-slate-500">한반도 지리 공간 위에 투영된 8km(가로) x 3.5km(세로) 관측 화소(Pixel)의 실제 축척 대비 크기 분석</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <span class="text-xs font-bold text-slate-500 tracking-wider">수도권 랜드마크 대비 관측 화소(Grid) 실제 축척 스케일</span>
+                        <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-semibold">
+                            <button id="btn-res-gems" class="px-3 py-1.5 rounded-md bg-white text-blue-600 shadow-sm transition-all">GEMS (8km x 3.5km)</button>
+                            <button id="btn-res-ground" class="px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-800 transition-all">지상관측소 (Point)</button>
+                        </div>
+                    </div>
+
+                    <div class="relative bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between p-4" style="height: 380px;">
+                        <svg class="w-full h-full max-h-[320px]" viewBox="0 0 600 320" id="svg-map-resolution">
+                            <rect width="100%" height="100%" fill="#F8FAFC" rx="8"/>
+                            <path d="M 220,110 Q 240,90 280,95 T 350,110 Q 380,140 370,170 T 320,210 Q 280,220 240,200 T 210,160 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" />
+                            <path d="M 120,160 Q 200,155 240,165 T 300,165 T 340,150 T 400,145 T 480,155" fill="none" stroke="#BFDBFE" stroke-width="8" stroke-linecap="round" />
+
+                            <circle cx="250" cy="162" r="4" fill="#3B82F6" />
+                            <text x="245" y="152" font-size="9" font-weight="bold" fill="#1E3A8A">여의도</text>
+                            
+                            <circle cx="295" cy="135" r="4" fill="#3B82F6" />
+                            <text x="290" y="125" font-size="9" font-weight="bold" fill="#1E3A8A">서울시청</text>
+                            
+                            <circle cx="350" cy="158" r="4" fill="#3B82F6" />
+                            <text x="345" y="148" font-size="9" font-weight="bold" fill="#1E3A8A">잠실</text>
+
+                            <circle cx="310" cy="180" r="4" fill="#3B82F6" />
+                            <text x="305" y="193" font-size="9" font-weight="bold" fill="#1E3A8A">강남역</text>
+
+                            <circle cx="100" cy="180" r="4" fill="#94A3B8" />
+                            <text x="90" y="195" font-size="9" fill="#475569">인천방면</text>
+
+                            <g id="layer-gems-grids">
+                                <rect x="220" y="100" width="80" height="35" fill="rgba(59, 130, 246, 0.08)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="2,2" />
+                                <rect x="300" y="100" width="80" height="35" fill="rgba(59, 130, 246, 0.08)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="2,2" />
+                                <rect x="220" y="135" width="80" height="35" fill="rgba(59, 130, 246, 0.12)" stroke="rgba(59, 130, 246, 0.7)" stroke-width="2" />
+                                <text x="225" y="157" font-size="8" fill="#2563EB" font-weight="bold" font-family="monospace">GEMS Pixel (8km x 3.5km)</text>
+                                
+                                <rect x="300" y="135" width="80" height="35" fill="rgba(59, 130, 246, 0.08)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="2,2" />
+                                <rect x="220" y="170" width="80" height="35" fill="rgba(59, 130, 246, 0.08)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="2,2" />
+                                <rect x="300" y="170" width="80" height="35" fill="rgba(59, 130, 246, 0.08)" stroke="rgba(59, 130, 246, 0.5)" stroke-width="1.5" stroke-dasharray="2,2" />
+                            </g>
+
+                            <g id="layer-ground-stations" class="hidden">
+                                <circle cx="295" cy="135" r="15" fill="rgba(16, 185, 129, 0.15)" stroke="#10B981" stroke-width="1.5" />
+                                <text x="295" y="110" font-size="8" fill="#047857" font-weight="bold">시청역 측정소 측정 반경 (지상 포인트)</text>
+                                <circle cx="250" cy="162" r="15" fill="rgba(16, 185, 129, 0.15)" stroke="#10B981" stroke-width="1.5" />
+                                <circle cx="350" cy="158" r="15" fill="rgba(16, 185, 129, 0.15)" stroke="#10B981" stroke-width="1.5" />
+                            </g>
+                        </svg>
+
+                        <div class="flex justify-between items-center text-[10px] text-slate-500 bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-100">
+                            <span id="text-map-overlay-info" class="font-semibold text-slate-700">현재 오버레이: 천리안위성 2B호 GEMS (가로 8km, 세로 3.5km 격자망)</span>
+                            <div class="flex items-center space-x-1">
+                                <span class="font-mono">축척 스케일:</span>
+                                <div class="w-12 h-1 bg-slate-700 relative">
+                                    <span class="absolute -top-3 left-0 text-[8px]">0</span>
+                                    <span class="absolute -top-3 right-0 text-[8px]">10km</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+                    <div class="bg-blue-50/50 border border-blue-100 rounded-xl p-4 space-y-3">
+                        <span class="text-xs font-bold text-blue-700 uppercase tracking-wider block">1. 지리적 공간 해상도의 의미</span>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            정지궤도에서 한반도를 적도 상공 36000km에서 대각선 각도로 내려다보기 때문에, 원래 정사각형 모양의 화소가 남북 방향으로 기울어지며 가로로 더 넓은 직사각형 격자를 형성하게 됩니다.
+                        </p>
+                        <div class="bg-white rounded-lg p-2.5 border border-blue-100 text-xs">
+                            <div class="flex justify-between py-1 border-b border-slate-50"><span class="text-slate-500">한반도 수도권 격자 크기</span> <span class="font-bold text-slate-800">8km (가로) x 3.5km (세로)</span></div>
+                            <div class="flex justify-between py-1"><span class="text-slate-500">지상 관측 대비 장점</span> <span class="font-bold text-slate-800">산악 지대, 바다 등 사각지대 전역 감시</span></div>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4 bg-white space-y-3">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">2. 관측 시간 해상도 (주간 매시간 스캔)</span>
+                        <p class="text-xs text-slate-500 leading-relaxed">
+                            일 1회 통과하는 일반 저궤도 환경위성과 달리 주간 매시간 집중 분석을 연속 실행합니다.
+                        </p>
+
+                        <div class="grid grid-cols-5 gap-1 text-center">
+                            <div class="p-1.5 bg-slate-50 border border-slate-100 rounded text-[10px]">
+                                <span class="block text-slate-400">오전</span>
+                                <span class="font-bold text-slate-700">09:00</span>
+                            </div>
+                            <div class="p-1.5 bg-blue-50 border border-blue-100 rounded text-[10px]">
+                                <span class="block text-blue-400">오전</span>
+                                <span class="font-bold text-blue-700">11:00</span>
+                            </div>
+                            <div class="p-1.5 bg-blue-50 border border-blue-100 rounded text-[10px]">
+                                <span class="block text-blue-400">오후</span>
+                                <span class="font-bold text-blue-700">13:00</span>
+                            </div>
+                            <div class="p-1.5 bg-blue-50 border border-blue-100 rounded text-[10px]">
+                                <span class="block text-blue-400">오후</span>
+                                <span class="font-bold text-blue-700">15:00</span>
+                            </div>
+                            <div class="p-1.5 bg-slate-50 border border-slate-100 rounded text-[10px]">
+                                <span class="block text-slate-400">일몰전</span>
+                                <span class="font-bold text-slate-700">17:00</span>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            연간 태양 고도 각도 변화에 따라 겨울철에는 하루 8회, 일조 시간이 긴 여름철에는 하루 최대 10회까지 정밀 대기 탐지를 완수합니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="pb-4 mb-6 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">실제 공개 및 다운로드 지원 위성 데이터 카탈로그 (Level 2)</h3>
+                <p class="text-sm text-slate-500">국립환경과학원 환경위성센터에서 연구원 및 일반 대중에게 배포하는 실제 파일의 물리 변수 사양</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">기체 성분</span>
+                        <h4 class="font-bold text-slate-900 text-sm">이산화질소 (NO2)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">연소 및 차량 배기가스 유래 오염물질. 지상 및 대류권 전체 컬럼 농도를 제공합니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: molecules/cm2</span>
+                        <span class="font-semibold text-slate-600">지상 및 대류권</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">기체 성분</span>
+                        <h4 class="font-bold text-slate-900 text-sm">이산화황 (SO2)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">화산 활동 및 화력 발전 등 산업 활동 모니터링에 필수적인 산성 기체 정보입니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: Dobson Unit (DU)</span>
+                        <span class="font-semibold text-slate-600">대류권/성층권</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded">에어로졸 가공</span>
+                        <h4 class="font-bold text-slate-900 text-sm">초미세먼지 추정 농도 (PM25)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">위성의 에어로졸 광학두께(AOD) 정보를 역추정 모델에 입력하여 도출한 지상 초미세먼지 추정치입니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: microgram/m3</span>
+                        <span class="font-semibold text-slate-600">지표면 고도</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">유기 기체</span>
+                        <h4 class="font-bold text-slate-900 text-sm">포름알데히드 (HCHO)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">산림 및 식생 지대에서 주로 유출되는 휘발성유기화합물(VOCs) 산물의 대리 지표 역할을 수행합니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: molecules/cm2</span>
+                        <span class="font-semibold text-slate-600">대류권 전층</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">기체 성분</span>
+                        <h4 class="font-bold text-slate-900 text-sm">오존 프로파일 (O3)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">대기 중 고도 분포에 따른 오존 농도 지표로, 대류권 오존 침습 연구와 성층권 자외선 보호 분석에 핵심 데이터입니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: Dobson Unit (DU)</span>
+                        <span class="font-semibold text-slate-600">고도별 프로파일</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded">유기 기체</span>
+                        <h4 class="font-bold text-slate-900 text-sm">글리옥살 (CHOCHO)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">농업 활동과 바이오매스 연소 등으로 고농도 배출되며 대기 반응 성질이 강한 지표 성분입니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: molecules/cm2</span>
+                        <span class="font-semibold text-slate-600">대류권 기둥</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded">에어로졸 가공</span>
+                        <h4 class="font-bold text-slate-900 text-sm">에어로졸 광학두께 (AOD)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">빛의 감쇄 상호작용으로 산출하며 황사, 미세먼지 수송 시 물리 기하적 밀도를 정량적으로 대변합니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: 무차원 지수</span>
+                        <span class="font-semibold text-slate-600">연직 전층</span>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 hover:border-blue-400 p-4 rounded-xl transition-all space-y-2 bg-white shadow-sm flex flex-col justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">기상 보조</span>
+                        <h4 class="font-bold text-slate-900 text-sm">구름 정보 (CLD)</h4>
+                        <p class="text-xs text-slate-500 leading-relaxed">위성 관측 시 구름 차폐 정도 및 물리 특성을 산출하여 기타 광학 물질 보정에 적용하는 보조 지표입니다.</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex justify-between text-xs text-slate-400">
+                        <span>단위: 무차원 분율</span>
+                        <span class="font-semibold text-slate-600">대기 상부 격자</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+                <h4 class="text-sm font-bold text-slate-900 mb-4">GEMS 위성 파일 실시간 표준 명명 규칙 (File Naming Convention) 시뮬레이터</h4>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">분석 날짜 선택</label>
+                        <input id="input-fn-date" type="date" value="2026-06-17" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">관측 시작 회차 (UTC)</label>
+                        <select id="input-fn-hour" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="0145">01:45 UTC (10:45 KST)</option>
+                            <option value="0245" selected>02:45 UTC (11:45 KST)</option>
+                            <option value="0345">03:45 UTC (12:45 KST)</option>
+                            <option value="0445">04:45 UTC (13:45 KST)</option>
+                            <option value="0545">05:45 UTC (14:45 KST)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">오염물질 산출 변수</label>
+                        <select id="input-fn-param" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="NO2" selected>이산화질소 (NO2)</option>
+                            <option value="SO2">이산화황 (SO2)</option>
+                            <option value="PM25">초미세먼지 추정 농도 (PM25)</option>
+                            <option value="HCHO">포름알데히드 (HCHO)</option>
+                            <option value="O3">오존 프로파일 (O3)</option>
+                            <option value="CHOCHO">글리옥살 (CHOCHO)</option>
+                            <option value="AOD">에어로졸 광학두께 (AOD)</option>
+                            <option value="CLD">구름 정보 (CLD)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">투영 좌표계 명세</label>
+                        <select id="input-fn-proj" class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500" disabled>
+                            <option value="WGS84">WGS84 격자 (기본값)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-100 p-4 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div class="space-y-1">
+                        <span class="text-[10px] text-blue-600 font-bold uppercase tracking-wider">실제 위성 파일 생성 규격 (NetCDF4 포맷)</span>
+                        <div id="output-filename" class="font-mono text-xs md:text-sm text-slate-800 font-bold select-all bg-slate-50 p-2 rounded border border-slate-100">
+                            GK2_GEMS_L2_20260617_0245_NO2_WGS84.nc
+                        </div>
+                    </div>
+                    <button id="btn-copy-filename" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-4 py-2.5 rounded-lg transition-all font-semibold self-stretch md:self-auto text-center">
+                        파일명 복사
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="guide-section" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="pb-4 mb-6 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">데이터 신청/검색 가이드 및 서비스 제공 정책</h3>
+                <p class="text-sm text-slate-500">GEMS 위성 원시 자료 및 표준 Level 2 파일 취득 과정과 준수 정책 안내</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <h4 class="text-sm font-bold text-slate-800 border-l-4 border-blue-600 pl-2">GEMS 데이터 취득 4단계 핵심 절차</h4>
+                    <div class="space-y-4 relative before:absolute before:left-3.5 before:top-4 before:bottom-4 before:w-0.5 before:bg-slate-200">
+                        <div class="flex gap-4 relative">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 z-10">1</div>
+                            <div class="space-y-1">
+                                <h5 class="text-xs font-bold text-slate-900">공공데이터포털 또는 환경위성센터 포털 접속</h5>
+                                <p class="text-xs text-slate-500 leading-relaxed">공공데이터포털을 통해 '정지궤도 대기환경위성 L2 기체농도 데이터' 신청을 개시합니다.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 relative">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 z-10">2</div>
+                            <div class="space-y-1">
+                                <h5 class="text-xs font-bold text-slate-900">공공 활용 목적 기재 및 서비스 승인 신청</h5>
+                                <p class="text-xs text-slate-500 leading-relaxed">학술 연구, 정책 활용 목적 기술 후 업무일 기준 단일 기한 내 승인을 획득합니다.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 relative">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 z-10">3</div>
+                            <div class="space-y-1">
+                                <h5 class="text-xs font-bold text-slate-900">전용 GIS 다운로더 또는 API 호출</h5>
+                                <p class="text-xs text-slate-500 leading-relaxed">인증키 발급 뒤, WGS84 투영계 기반 Grid 형태의 NetCDF 단일 파일을 다운로드합니다.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 relative">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs shrink-0 z-10">4</div>
+                            <div class="space-y-1">
+                                <h5 class="text-xs font-bold text-slate-900">지상 관측소 수치 매칭 및 연구 수행</h5>
+                                <p class="text-xs text-slate-500 leading-relaxed">지상 실측 수치와 연계 매칭하여 보정 기법 도출 및 분석 모델에 적용합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4">
+                    <h4 class="text-sm font-bold text-slate-800">국립환경과학원 대기환경위성 데이터 배포 규격</h4>
+                    <div class="space-y-3 text-xs text-slate-600">
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-bold text-slate-800 block">무료 공공 데이터 원칙</span>
+                            <p class="leading-relaxed">천리안 2B호 배포 데이터는 연구소, 대학, 기업 등 전 분야에 무료 개방됩니다.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-bold text-slate-800 block">데이터 저작권 및 출처 표기 의무</span>
+                            <p class="leading-relaxed">학술 논문 등 성과물 활용 시 [국립환경과학원 환경위성센터] 출처 명기가 필수입니다.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-bold text-slate-800 block">품질 경고 문구 수용성</span>
+                            <p class="leading-relaxed">미정비 데이터 혹은 기상 이상 차폐값 연산 착오에 따른 유의사항 확인이 필요합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="analysis-section" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+            <div class="pb-4 mb-6 border-b border-slate-100">
+                <h3 class="text-lg font-bold text-slate-900">대기 환경위성 데이터 활용 시나리오 핵심 요약</h3>
+                <p class="text-sm text-slate-500">지정 소프트웨어 및 전용 분석 패키지를 융합한 실제적인 정량 가공 워크플로우</p>
+            </div>
+
+            <div class="flex border-b border-slate-200 mb-6 overflow-x-auto">
+                <button id="tab-scen-1" class="btn-scenario-tab border-b-2 border-blue-600 px-4 py-2.5 text-xs font-bold text-blue-600 whitespace-nowrap">시나리오 1: 고농도 미세먼지 침습 역추적</button>
+                <button id="tab-scen-2" class="btn-scenario-tab border-b-2 border-transparent px-4 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 whitespace-nowrap">시나리오 2: 동아시아 대형 화산 SO2 분화 확산</button>
+                <button id="tab-scen-3" class="btn-scenario-tab border-b-2 border-transparent px-4 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 whitespace-nowrap">시나리오 3: 도시 오염 배출원 평가 (GEMS & Python)</button>
+            </div>
+
+            <div id="box-scenario-content" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="border border-slate-200 p-5 rounded-xl bg-slate-50/50 space-y-4">
+                    <span class="inline-block bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">단계 1: 데이터 로딩 및 인풋 명세</span>
+                    <h4 id="text-scen-title-1" class="font-bold text-slate-900 text-sm">중국발 국외 미세먼지 수송 영향 추정</h4>
+                    <div class="space-y-3 text-xs text-slate-600">
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-semibold text-slate-700">입력 대상 위성 산출물</span>
+                            <p id="text-scen-input-1" class="text-slate-500">GEMS 에어로졸 광학두께(AOD) 격자, 구름 점유 분율, 대기 기상 관측 고도 보조장 데이터셋</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-semibold text-slate-700">추천 필터링 설정</span>
+                            <p id="text-scen-filter-1" class="text-slate-500">구름 분율 0.2 이하 격자만 통과, 위성 관측 고정 시야각(SZA) 70도 이하 최적 유효값 검정 기법 가동</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 p-5 rounded-xl bg-slate-50/50 space-y-4">
+                    <span class="inline-block bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">단계 2: GEMSAT 기능 제어</span>
+                    <h4 class="font-bold text-slate-900 text-sm">환경위성센터 전용 소프트웨어 활용 프로세스</h4>
+                    <div class="space-y-3 text-xs text-slate-600">
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-2">
+                            <span class="font-semibold text-slate-700 block">실행 기능 명세</span>
+                            <ul id="list-scen-gemsat-features" class="list-disc list-inside space-y-1 text-slate-500">
+                                <li>4분할 고화질 대기격자 동시 가시화</li>
+                                <li>K-Means 알고리즘 기반 군집 기하 매핑</li>
+                                <li>관측소 지상 일치 격자 단일 추출</li>
+                                <li>벡터 행정 구역도 중첩 및 통계 추출</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-semibold text-slate-700">GEMSAT 분석 장점</span>
+                            <p class="text-slate-500">NetCDF 포맷 지리에 대하여 컴포넌트 메뉴 설정으로 행정 구역별 격자 가중치 연산 결과를 즉각 도출할 수 있습니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 p-5 rounded-xl bg-slate-50/50 space-y-4">
+                    <span class="inline-block bg-teal-100 text-teal-800 text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">단계 3: 의사 결정 및 최종 정책 반영</span>
+                    <h4 class="font-bold text-slate-900 text-sm">지상 실측치 모델 보정 및 대기질 경보 연동</h4>
+                    <div class="space-y-3 text-xs text-slate-600">
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-semibold text-slate-700">최종 대기질 연구 결론 예시</span>
+                            <p id="text-scen-conclusion-1" class="text-slate-500">산동반도 부근의 위성 에어로졸 광학두께가 최고치를 기록한 지 약 12시간 후 서울 격자의 지상 농도가 45 microgram/m3 상승하는 패턴 규명</p>
+                        </div>
+                        <div class="bg-white p-3 rounded border border-slate-100 space-y-1">
+                            <span class="font-semibold text-slate-700">실무 기여 및 대기 예보 활용</span>
+                            <p id="text-scen-action-1" class="text-slate-500">수평 이류 기류 모델 예측치에 위성 수치 융합 동화 기법을 적용함으로써 다음날 수도권 미세먼지 예보 정확도가 15% 가량 증대됨을 입증</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-8 mt-12 text-slate-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
+            <p class="font-semibold text-slate-700">국립환경과학원 환경위성센터 GEMS 가상 데이터 모의 시스템 및 활용 가이드 포털</p>
+            <p class="text-slate-400">Copyright 2026 National Institute of Environmental Research. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 격자 제어 로직
+        const btnGems = document.getElementById('btn-res-gems');
+        const btnGround = document.getElementById('btn-res-ground');
+        const layerGems = document.getElementById('layer-gems-grids');
+        const layerGround = document.getElementById('layer-ground-stations');
+        const mapOverlayInfo = document.getElementById('text-map-overlay-info');
+
+        function selectResolutionLayer(activeType) {
+            [btnGems, btnGround].forEach(btn => {
+                btn.className = "px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-800 transition-all";
+            });
+            layerGems.classList.add('hidden');
+            layerGround.classList.add('hidden');
+
+            if (activeType === 'gems') {
+                btnGems.className = "px-3 py-1.5 rounded-md bg-white text-blue-600 shadow-sm transition-all font-semibold";
+                layerGems.classList.remove('hidden');
+                mapOverlayInfo.innerText = "현재 오버레이: 천리안위성 2B호 GEMS (가로 8km, 세로 3.5km 격자망)";
+            } else {
+                btnGround.className = "px-3 py-1.5 rounded-md bg-white text-blue-600 shadow-sm transition-all font-semibold";
+                layerGround.classList.remove('hidden');
+                mapOverlayInfo.innerText = "현재 오버레이: 환경부 지상대기측정소 (단일 기둥 점관측 반경 대표성)";
+            }
+        }
+
+        btnGems.addEventListener('click', () => selectResolutionLayer('gems'));
+        btnGround.addEventListener('click', () => selectResolutionLayer('ground'));
+
+        // 파일명 명명 규칙 시뮬레이터 로직
+        const fnDate = document.getElementById('input-fn-date');
+        const fnHour = document.getElementById('input-fn-hour');
+        const fnParam = document.getElementById('input-fn-param');
+        const outputFilename = document.getElementById('output-filename');
+        const copyFilenameBtn = document.getElementById('btn-copy-filename');
+
+        function generateGemsFilename() {
+            const rawDate = fnDate.value.replace(/-/g, '');
+            const utcHour = fnHour.value;
+            const paramName = fnParam.value;
+            outputFilename.innerText = `GK2_GEMS_L2_${rawDate}_${utcHour}_${paramName}_WGS84.nc`;
+        }
+
+        fnDate.addEventListener('change', generateGemsFilename);
+        fnHour.addEventListener('change', generateGemsFilename);
+        fnParam.addEventListener('change', generateGemsFilename);
+
+        copyFilenameBtn.addEventListener('click', () => {
+            const range = document.createRange();
+            range.selectNode(outputFilename);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            try {
+                document.execCommand('copy');
+                const prevText = copyFilenameBtn.innerText;
+                copyFilenameBtn.innerText = '복사 완료!';
+                copyFilenameBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                setTimeout(() => {
+                    copyFilenameBtn.innerText = prevText;
+                    copyFilenameBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                }, 2000);
+            } catch (err) {
+                console.error('복사 오류', err);
+            }
+            window.getSelection().removeAllRanges();
+        });
+
+        // 시나리오 데이터셋 정의
+        const scenarios = {
+            1: {
+                title: "중국발 국외 미세먼지 수송 영향 추정",
+                input: "GEMS 에어로졸 광학두께(AOD) 격자, 구름 점유 분율, 대기 기상 관측 고도 보조장 데이터셋",
+                filter: "구름 분율 0.2 이하 격자만 통과, 위성 관측 고정 시야각(SZA) 70도 이하 최적 유효값 검정 기법 가동",
+                features: ["4분할 고화질 대기격자 동시 가시화", "K-Means 알고리즘 기반 군집 기하 매핑", "관측소 지상 일치 격자 단일 추출", "벡터 행정 구역도 중첩 및 통계 추출"],
+                conclusion: "산동반도 부근의 위성 에어로졸 광학두께가 최고치를 기록한 지 약 12시간 후 서울 격자의 지상 농도가 45 microgram/m3 상승하는 패턴 규명",
+                action: "수평 이류 기류 모델 예측치에 위성 수치 융합 동화 기법을 적용함으로써 다음날 수도권 미세먼지 예보 정확도가 15% 가량 증대됨을 입증"
+            },
+            2: {
+                title: "동아시아 대형 화산 SO2 분화 확산 추적",
+                input: "GEMS 이산화황(SO2) 전층 컬럼 밀도, 성층권 투영 관측 데이터, 역궤적 시뮬레이터 보조 벡터",
+                filter: "연직 고도 프로파일 매핑에서 대류권 기저 잡음을 제거하기 위해, 오프셋 백그라운드 편차 제거 보정 알고리즘 가동",
+                features: ["연직 기둥 오존량 교차 매핑 및 화산 가스 순도 분리", "시간별 plume 전파 방향 풍속 벡터 오버레이 매핑", "성층권 유입 고농도 SO2 전역 자동 핫스팟 탐지 및 알람", "국제 표준 화산재 경보(VAAC) 포맷 수치 레포팅 추출"],
+                conclusion: "사쿠라지마 화산 분화 즉시 방출된 이산화황 가스 성분이 고도 5km 제트 기류에 편입되어 동해상으로 급격히 확산되는 기하 확산 반경 800km를 단 6시간 만에 실시간 매핑함",
+                action: "항공기 항로 상의 부식 기체 피해를 우려하는 민간 항공 관제 센터에 확산 궤적 데이터를 1시간 주기로 긴급 중첩 연계하여 우회 조치 가이드 배포"
+            },
+            3: {
+                title: "도시 오염 배출원 평가 (GEMS & Python 연동)",
+                input: "GEMS 이산화질소(NO2) 다년도 연속 격자 데이터셋, 기상청 주간 일사량 및 풍향 격자 파일",
+                filter: "대기 배출 인벤토리와의 연동성을 보정하기 위해 겨울철 강설에 의한 과대 삽입 데이터 수동 크리깅 필터링",
+                features: ["파이썬 NetCDF4 라이브러리(h5py) 연계 대용량 매트릭스 압축 파싱", "격자 중심 좌표(WGS84) 기반 다중 회귀 분석(Multiple Regression) 수행", "지상 대기측정망 국소 센서값과의 격간 일치성 통계 보정", "연간 정밀 수송 기류 통계도 구축 및 GIS 배포 포맷 변환"],
+                conclusion: "수도권 배출원의 공간 오염 강도를 분석한 결과, 디젤 가동 대형 유통 허브 인근 격자에서 배경 대비 NO2 발생 강도가 3.5배 과도함을 Python 히트맵 상에 탐지함",
+                action: "지상 관측소가 부재했던 공업 배출 경계 지점에 무인 이동식 환경 측정 차량을 우선 배치하도록 지자체 조례에 의거한 환경 오염 감시 자원을 효율적으로 배포함"
+            }
+        };
+
+        function switchScenario(index) {
+            const data = scenarios[index];
+            document.getElementById('text-scen-title-1').innerText = data.title;
+            document.getElementById('text-scen-input-1').innerText = data.input;
+            document.getElementById('text-scen-filter-1').innerText = data.filter;
+            document.getElementById('text-scen-conclusion-1').innerText = data.conclusion;
+            document.getElementById('text-scen-action-1').innerText = data.action;
+
+            const featuresContainer = document.getElementById('list-scen-gemsat-features');
+            featuresContainer.innerHTML = '';
+            data.features.forEach(item => {
+                const li = document.createElement('li');
+                li.innerText = item;
+                featuresContainer.appendChild(li);
+            });
+        }
+
+        document.querySelectorAll('.btn-scenario-tab').forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.btn-scenario-tab').forEach(t => {
+                    t.className = "btn-scenario-tab border-b-2 border-transparent px-4 py-2.5 text-xs font-semibold text-slate-500 hover:text-slate-700 whitespace-nowrap";
+                });
+                tab.className = "btn-scenario-tab border-b-2 border-blue-600 px-4 py-2.5 text-xs font-bold text-blue-600 whitespace-nowrap";
+                switchScenario(index + 1);
+            });
+        });
+
+        window.onload = function() {
+            selectResolutionLayer('gems');
+            generateGemsFilename();
+        };
+    </script>
+</body>
+</html>
